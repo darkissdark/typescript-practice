@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .auth-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .auth-section h2 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .user-info {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info span {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .todo-section {
+            padding: 20px;
+        }
+
+        .add-todo {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .add-todo input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .add-todo input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .todo-list {
+            list-style: none;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .todo-item:hover {
+            background: #e9ecef;
+        }
+
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+        }
+
+        .todo-checkbox {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .todo-text {
+            flex: 1;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .todo-text input {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 16px;
+        }
+
+        .todo-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Todo App</h1>
+            <p>Організуйте свої справи</p>
+        </div>
+
+        <div id="authSection" class="auth-section">
+            <h2>Авторизація</h2>
+            <div id="authError" class="error hidden"></div>
+            <div id="authSuccess" class="success hidden"></div>
+            
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Логін:</label>
+                    <input type="text" id="loginLogin" placeholder="Введіть логін">
+                </div>
+                <div class="form-group">
+                    <label>Пароль:</label>
+                    <input type="password" id="loginPass" placeholder="Введіть пароль">
+                </div>
+                <button class="btn btn-primary" onclick="handleLogin()">Увійти</button>
+                <button class="btn btn-secondary" onclick="showRegister()">Реєстрація</button>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label>Логін:</label>
+                    <input type="text" id="registerLogin" placeholder="Введіть логін">
+                </div>
+                <div class="form-group">
+                    <label>Пароль:</label>
+                    <input type="password" id="registerPass" placeholder="Введіть пароль">
+                </div>
+                <button class="btn btn-primary" onclick="handleRegister()">Зареєструватися</button>
+                <button class="btn btn-secondary" onclick="showLogin()">Вже маю акаунт</button>
+            </div>
+        </div>
+
+        <div id="userInfo" class="user-info hidden">
+            <span>Користувач: <span id="userName"></span></span>
+            <button class="btn btn-secondary btn-small" onclick="handleLogout()">Вийти</button>
+        </div>
+
+        <div id="todoSection" class="todo-section hidden">
+            <div id="todoError" class="error hidden"></div>
+            <div id="todoSuccess" class="success hidden"></div>
+
+            <div class="add-todo">
+                <input type="text" id="newTodoInput" placeholder="Додати нову справу..." onkeypress="if(event.key==='Enter') handleAddTodo()">
+                <button class="btn btn-primary" onclick="handleAddTodo()">Додати</button>
+            </div>
+
+            <ul id="todoList" class="todo-list"></ul>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3005/api/v1';
+
+        let currentUser = null;
+        let todos = [];
+
+        // Check if user is logged in on page load
+        window.onload = async () => {
+            await checkAuth();
+            if (currentUser) {
+                await loadTodos();
+            }
+        };
+
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${API_BASE}/items`, {
+                    credentials: 'include'
+                });
+                if (response.ok) {
+                    // User is logged in
+                    const data = await response.json();
+                    currentUser = 'user'; // Simplified
+                    showTodoSection();
+                }
+            } catch (error) {
+                // User is not logged in
+                showAuthSection();
+            }
+        }
+
+        function showAuthSection() {
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('userInfo').classList.add('hidden');
+            document.getElementById('todoSection').classList.add('hidden');
+        }
+
+        function showTodoSection() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('userInfo').classList.remove('hidden');
+            document.getElementById('todoSection').classList.remove('hidden');
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser;
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            clearMessages();
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            clearMessages();
+        }
+
+        function clearMessages() {
+            document.getElementById('authError').classList.add('hidden');
+            document.getElementById('authSuccess').classList.add('hidden');
+            document.getElementById('todoError').classList.add('hidden');
+            document.getElementById('todoSuccess').classList.add('hidden');
+        }
+
+        function showError(elementId, message) {
+            const errorEl = document.getElementById(elementId);
+            errorEl.textContent = message;
+            errorEl.classList.remove('hidden');
+            setTimeout(() => {
+                errorEl.classList.add('hidden');
+            }, 5000);
+        }
+
+        function showSuccess(elementId, message) {
+            const successEl = document.getElementById(elementId);
+            successEl.textContent = message;
+            successEl.classList.remove('hidden');
+            setTimeout(() => {
+                successEl.classList.add('hidden');
+            }, 3000);
+        }
+
+        async function handleLogin() {
+            const login = document.getElementById('loginLogin').value;
+            const pass = document.getElementById('loginPass').value;
+
+            if (!login || !pass) {
+                showError('authError', 'Будь ласка, введіть логін та пароль');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ login, pass })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = login;
+                    showSuccess('authSuccess', 'Успішний вхід!');
+                    setTimeout(() => {
+                        showTodoSection();
+                        loadTodos();
+                    }, 500);
+                } else {
+                    showError('authError', data.error || 'Помилка входу');
+                }
+            } catch (error) {
+                showError('authError', 'Помилка з\'єднання з сервером');
+            }
+        }
+
+        async function handleRegister() {
+            const login = document.getElementById('registerLogin').value;
+            const pass = document.getElementById('registerPass').value;
+
+            if (!login || !pass) {
+                showError('authError', 'Будь ласка, введіть логін та пароль');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ login, pass })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showSuccess('authSuccess', 'Реєстрація успішна! Тепер увійдіть.');
+                    setTimeout(() => {
+                        showLogin();
+                        document.getElementById('loginLogin').value = login;
+                    }, 1000);
+                } else {
+                    showError('authError', data.error || 'Помилка реєстрації');
+                }
+            } catch (error) {
+                showError('authError', 'Помилка з\'єднання з сервером');
+            }
+        }
+
+        async function handleLogout() {
+            try {
+                const response = await fetch(`${API_BASE}/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    currentUser = null;
+                    todos = [];
+                    showAuthSection();
+                    showLogin();
+                }
+            } catch (error) {
+                showError('todoError', 'Помилка виходу');
+            }
+        }
+
+        async function loadTodos() {
+            try {
+                const response = await fetch(`${API_BASE}/items`, {
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    todos = data.items || [];
+                    renderTodos();
+                }
+            } catch (error) {
+                showError('todoError', 'Помилка завантаження справ');
+            }
+        }
+
+        async function handleAddTodo() {
+            const input = document.getElementById('newTodoInput');
+            const text = input.value.trim();
+
+            if (!text) {
+                showError('todoError', 'Введіть текст справи');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/items`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ text })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    input.value = '';
+                    await loadTodos();
+                    showSuccess('todoSuccess', 'Справу додано!');
+                } else {
+                    showError('todoError', data.error || 'Помилка додавання');
+                }
+            } catch (error) {
+                showError('todoError', 'Помилка з\'єднання з сервером');
+            }
+        }
+
+        async function handleToggleTodo(id, checked) {
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/items`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        id: todo.id,
+                        text: todo.text,
+                        checked: checked
+                    })
+                });
+
+                if (response.ok) {
+                    await loadTodos();
+                } else {
+                    const data = await response.json();
+                    showError('todoError', data.error || 'Помилка оновлення');
+                }
+            } catch (error) {
+                showError('todoError', 'Помилка з\'єднання з сервером');
+            }
+        }
+
+        async function handleEditTodo(id, newText) {
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+
+            if (!newText.trim()) {
+                showError('todoError', 'Текст не може бути порожнім');
+                await loadTodos();
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/items`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        id: todo.id,
+                        text: newText,
+                        checked: todo.checked
+                    })
+                });
+
+                if (response.ok) {
+                    await loadTodos();
+                } else {
+                    const data = await response.json();
+                    showError('todoError', data.error || 'Помилка оновлення');
+                }
+            } catch (error) {
+                showError('todoError', 'Помилка з\'єднання з сервером');
+            }
+        }
+
+        async function handleDeleteTodo(id) {
+            try {
+                const response = await fetch(`${API_BASE}/items`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({ id })
+                });
+
+                if (response.ok) {
+                    await loadTodos();
+                    showSuccess('todoSuccess', 'Справу видалено!');
+                } else {
+                    const data = await response.json();
+                    showError('todoError', data.error || 'Помилка видалення');
+                }
+            } catch (error) {
+                showError('todoError', 'Помилка з\'єднання з сервером');
+            }
+        }
+
+        function renderTodos() {
+            const list = document.getElementById('todoList');
+            list.innerHTML = '';
+
+            if (todos.length === 0) {
+                list.innerHTML = '<li style="text-align: center; color: #999; padding: 20px;">Немає справ. Додайте нову!</li>';
+                return;
+            }
+
+            todos.forEach(todo => {
+                const li = document.createElement('li');
+                li.className = `todo-item ${todo.checked ? 'completed' : ''}`;
+                li.innerHTML = `
+                    <input type="checkbox" class="todo-checkbox" ${todo.checked ? 'checked' : ''} 
+                           onchange="handleToggleTodo(${todo.id}, this.checked)">
+                    <span class="todo-text" id="text-${todo.id}" onclick="editTodo(${todo.id})">${escapeHtml(todo.text)}</span>
+                    <div class="todo-actions">
+                        <button class="btn btn-danger btn-small" onclick="handleDeleteTodo(${todo.id})">Видалити</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function editTodo(id) {
+            const textEl = document.getElementById(`text-${id}`);
+            const todo = todos.find(t => t.id === id);
+            if (!todo) return;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = todo.text;
+            input.onblur = () => {
+                handleEditTodo(id, input.value);
+            };
+            input.onkeypress = (e) => {
+                if (e.key === 'Enter') {
+                    input.blur();
+                }
+            };
+
+            textEl.replaceWith(input);
+            input.focus();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,40 @@
+{
+  "name": "typescript-practice",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "rimraf ./dist && tsc",
+    "start": "node dist/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "http:server": "npm run build && node dist/http-server.js",
+    "http:client": "npm run build && node dist/http-client.js",
+    "tcp:server": "npm run build && node dist/tcp-server.js",
+    "tcp:client": "npm run build && node dist/tcp-client.js",
+    "udp:server": "npm run build && node dist/udp-server.js",
+    "udp:client": "npm run build && node dist/udp-client.js",
+    "todo:server": "npm run build && node dist/todo-server.js",
+    "todo:setup-mongo": "npm run build && node dist/mongodb-setup.js"
+  },
+  "keywords": [],
+  "author": "Viktor Medvid <darkissdark@gmail.com>",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/body-parser": "^1.19.6",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@types/express-session": "^1.18.2",
+    "@types/node": "^24.10.1",
+    "@types/session-file-store": "^1.2.6",
+    "rimraf": "^6.1.0"
+  },
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "mongodb": "^7.0.0",
+    "session-file-store": "^1.5.0"
+  }
+}
